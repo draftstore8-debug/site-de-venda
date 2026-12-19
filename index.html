@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPTICORE — Otimização Transparente para Windows</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090b10',
+            surface: '#0f131b',
+            accent: {
+              cyan: '#38bdf8',
+              indigo: '#6366f1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.16), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(56, 189, 248, 0.10), transparent);
+      background-attachment: fixed;
+    }
+
+    .glass {
+      background: rgba(15, 19, 27, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .glass-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px -12px rgba(56, 189, 248, 0.18);
+    }
+
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .faq-item.open .faq-content {
+      max-height: 320px;
+      opacity: 1;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-chevron {
+      transition: transform 0.25s ease;
+    }
+
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-[120] translate-y-4 opacity-0 transition-all duration-200">
+    <div class="glass flex items-center gap-2.5 rounded-xl border border-emerald-400/35 bg-[#0d141d]/95 px-4 py-3 text-xs font-semibold text-emerald-300 shadow-2xl">
+      <svg class="h-4 w-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+      </svg>
+      <span id="toast-message">Copiado para a área de transferência!</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="sticky top-0 z-50 border-b border-white/5 bg-[#090b10]/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg shadow-sky-500/20">
+          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">
+          OPTI<span class="text-sky-400">CORE</span>
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#recursos" class="transition hover:text-white">Recursos</a>
+        <a href="#como-funciona" class="transition hover:text-white">Como funciona</a>
+        <a href="#planos" class="transition hover:text-white">Planos</a>
+        <a href="#seguranca" class="transition hover:text-white">Segurança</a>
+        <a href="#faq" class="transition hover:text-white">FAQ</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="openConfigDrawer()" title="Configurar chave Pix, preços e Discord"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-sky-400/35 hover:bg-white/[0.08] hover:text-white">
+          <svg class="h-4 w-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="hidden lg:inline">Configurar Pix</span>
+        </button>
+
+        <a id="nav-discord-link" href="https://discord.gg/SEU-CONVITE-AQUI" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 rounded-xl bg-indigo-500/90 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-500">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+          <span class="hidden sm:inline">Entrar no Discord</span>
+          <span class="sm:hidden">Discord</span>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" aria-label="Abrir menu" class="md:hidden rounded-xl border border-white/10 p-2 text-slate-300 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-menu" class="hidden border-t border-white/5 bg-[#090b10]/95 px-4 py-4 md:hidden">
+      <div class="flex flex-col gap-3 text-sm font-medium text-slate-300">
+        <a href="#recursos" class="py-1 hover:text-white" onclick="closeMobileMenu()">Recursos</a>
+        <a href="#como-funciona" class="py-1 hover:text-white" onclick="closeMobileMenu()">Como funciona</a>
+        <a href="#planos" class="py-1 hover:text-white" onclick="closeMobileMenu()">Planos</a>
+        <a href="#seguranca" class="py-1 hover:text-white" onclick="closeMobileMenu()">Segurança</a>
+        <a href="#faq" class="py-1 hover:text-white" onclick="closeMobileMenu()">FAQ</a>
+        <button onclick="closeMobileMenu(); openConfigDrawer();" class="mt-1 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-left text-xs font-semibold text-sky-300">
+          Configurar Chave Pix e Preços
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="relative grid-bg pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <!-- Left Content -->
+          <div class="lg:col-span-6 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-300 mb-6">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-400"></span>
+              </span>
+              Compatível com Windows 10 e Windows 11
+            </div>
+
+            <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.1]">
+              Mais desempenho, menos <span class="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">input lag</span> e sistema mais leve.
+            </h1>
+
+            <p class="mt-5 text-base sm:text-lg text-slate-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Uma ferramenta transparente de otimização do Windows feita para jogadores competitivos, streamers e PCs mais fracos. Sem promessas milagrosas — apenas ajustes reais que você vê e pode reverter quando quiser.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+              <a href="#planos" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:brightness-110">
+                Ver Planos e Pagar via Pix
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                </svg>
+              </a>
+              <button onclick="openPixCheckout('lifetime')"
+                      class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-6 py-3.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20">
+                Gerar Resumo Pix
+              </button>
+            </div>
+
+            <!-- Trust Stats -->
+            <div class="mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-medium text-slate-400">
+              <div class="flex items-center gap-1.5">
+                <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                Ponto de restauração integrado
+              </div>
+              <div class="flex items-center gap-1.5">
+                <svg class="h-4 w-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+                Licença única por HWID
+              </div>
+              <div class="flex items-center gap-1.5">
+                <svg class="h-4 w-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Entrega via Discord com comprovante
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Interactive App Mockup -->
+          <div class="lg:col-span-6">
+            <div class="relative mx-auto max-w-lg lg:max-w-none">
+              <div class="absolute -inset-1 rounded-3xl bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-sky-500/20 blur-xl opacity-70"></div>
+              <div class="relative glass rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+                <!-- Window Titlebar -->
+                <div class="flex items-center justify-between border-b border-white/10 bg-[#0b0e14] px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
+                    <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+                    <span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
+                    <span class="ml-2 text-xs font-semibold text-slate-300 tracking-wide">OPTICORE v2.4 • Prévia Interativa</span>
+                  </div>
+                  <span class="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-400">
+                    Online
+                  </span>
+                </div>
+
+                <!-- App Body -->
+                <div class="p-5 sm:p-6 space-y-4">
+                  <!-- Restore Point Banner -->
+                  <div id="restore-status" class="flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 transition">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <p class="text-xs font-bold text-white">Ponto de Restauração</p>
+                        <p id="restore-text" class="text-[11px] text-emerald-300/90">Pronto para criar backup antes de aplicar</p>
+                      </div>
+                    </div>
+                    <button onclick="simulateRestorePoint()" class="rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/30">
+                      Testar
+                    </button>
+                  </div>
+
+                  <!-- Toggles List -->
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+                      <div>
+                        <p class="text-sm font-semibold text-white">Limpeza de Temporários</p>
+                        <p class="text-[11px] text-slate-400">Cache do Windows, Temp e arquivos residuais</p>
+                      </div>
+                      <label class="relative inline-flex cursor-pointer items-center">
+                        <input type="checkbox" class="sr-only peer app-toggle" checked onchange="updateMockupSummary()">
+                        <div class="h-6 w-11 rounded-full bg-slate-700 peer-checked:bg-gradient-to-r peer-checked:from-sky-400 peer-checked:to-indigo-500 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full"></div>
+                      </label>
+                    </div>
+
+                    <div class="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+                      <div>
+                        <p class="text-sm font-semibold text-white">Plano de Energia Alto Desempenho</p>
+                        <p class="text-[11px] text-slate-400">Mantém clock estável da CPU durante jogos</p>
+                      </div>
+                      <label class="relative inline-flex cursor-pointer items-center">
+                        <input type="checkbox" class="sr-only peer app-toggle" checked onchange="updateMockupSummary()">
+                        <div class="h-6 w-11 rounded-full bg-slate-700 peer-checked:bg-gradient-to-r peer-checked:from-sky-400 peer-checked:to-indigo-500 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full"></div>
+                      </label>
+                    </div>
+
+                    <div class="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+                      <div>
+                        <p class="text-sm font-semibold text-white">Otimização de Rede</p>
+                        <p class="text-[11px] text-slate-400">Ajustes de latência TCP/UDP e DNS</p>
+                      </div>
+                      <label class="relative inline-flex cursor-pointer items-center">
+                        <input type="checkbox" class="sr-only peer app-toggle" onchange="updateMockupSummary()">
+                        <div class="h-6 w-11 rounded-full bg-slate-700 peer-checked:bg-gradient-to-r peer-checked:from-sky-400 peer-checked:to-indigo-500 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full"></div>
+                      </label>
+                    </div>
+
+                    <div class="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+                      <div>
+                        <p class="text-sm font-semibold text-white">Serviços do Windows</p>
+                        <p class="text-[11px] text-slate-400">Desativa telemetria e processos em segundo plano</p>
+                      </div>
+                      <label class="relative inline-flex cursor-pointer items-center">
+                        <input type="checkbox" class="sr-only peer app-toggle" checked onchange="updateMockupSummary()">
+                        <div class="h-6 w-11 rounded-full bg-slate-700 peer-checked:bg-gradient-to-r peer-checked:from-sky-400 peer-checked:to-indigo-500 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full"></div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- App Footer Action -->
+                  <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                    <span id="selected-count" class="text-xs font-medium text-slate-400">3 ajustes selecionados</span>
+                    <button id="apply-btn" onclick="simulateApply()" class="rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-md shadow-sky-500/20 transition hover:brightness-110">
+                      Simular Aplicação
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <p class="mt-3 text-center text-[11px] text-slate-500">
+                * Interface ilustrativa interativa — clique nos botões para testar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="recursos" class="py-16 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-sky-400">O que o programa faz</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Otimizações reais e transparentes
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-400">
+            Nada de arquivos ocultos ou promessas exageradas. Cada módulo explica exatamente o que altera no seu Windows.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="glass glass-hover rounded-2xl p-6">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Limpeza de sistema e cache</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Remove arquivos temporários, cache de atualizações antigas e lixo residual que deixam o sistema mais pesado e ocupam espaço em disco.
+            </p>
+          </div>
+
+          <div class="glass glass-hover rounded-2xl p-6">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Ajustes de energia e CPU</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Configura um plano de energia focado em estabilidade, reduzindo quedas de frequência e microtravamentos durante partidas.
+            </p>
+          </div>
+
+          <div class="glass glass-hover rounded-2xl p-6">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/></svg>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Redução de latência e rede</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Aplica parâmetros de rede para otimizar a resposta de pacotes, ajudando a manter uma conexão mais estável em jogos online.
+            </p>
+          </div>
+
+          <div class="glass glass-hover rounded-2xl p-6">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Inicialização e serviços</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Ajuda você a desativar programas desnecessários ao ligar o PC e serviços que consomem RAM e CPU em segundo plano.
+            </p>
+          </div>
+
+          <div class="glass glass-hover rounded-2xl p-6">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/></svg>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Modo Gaming</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Prioriza recursos do sistema para a janela em foco, reduzindo distrações e uso desnecessário de memória durante as partidas.
+            </p>
+          </div>
+
+          <div class="glass glass-hover rounded-2xl p-6">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Reversão rápida</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Crie um Ponto de Restauração do Windows direto pelo app antes de aplicar tweaks para voltar ao estado anterior com facilidade.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="como-funciona" class="py-16 sm:py-20 border-y border-white/5 bg-white/[0.015]">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-indigo-400">Passo a passo</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Simples do início ao fim
+          </h2>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          <div class="glass rounded-2xl p-6 relative">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sm font-extrabold text-sky-400 border border-sky-400/25">
+              01
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-white">Escolha seu plano e gere o Pix</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Clique em comprar no plano escolhido, copie a chave Pix e o valor exato na janela de checkout e faça a transferência.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-6 relative">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/15 text-sm font-extrabold text-indigo-400 border border-indigo-400/25">
+              02
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-white">Envie o resumo no Discord</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Copie a mensagem pronta do ticket com seu @Discord e envie junto com o comprovante para receber sua <strong>key</strong> e o download.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-6 relative">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-sm font-extrabold text-emerald-400 border border-emerald-400/25">
+              03
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-white">Salve e otimize</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Crie seu ponto de restauração com 1 clique, ative apenas os ajustes que você deseja e reinicie para sentir a diferença.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Plans -->
+    <section id="planos" class="py-16 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-sky-400">Planos</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Escolha a melhor opção para você
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-400">
+            Resumo Pix instantâneo no site com envio do comprovante e entrega da licença no nosso Discord.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-6 lg:grid-cols-3 items-stretch">
+          <!-- Monthly -->
+          <div class="glass glass-hover rounded-2xl p-7 flex flex-col">
+            <div>
+              <h3 class="text-xl font-bold text-white">Mensal</h3>
+              <p class="mt-1 text-sm text-slate-400">Ideal para testar todos os recursos</p>
+              <div class="mt-5 flex items-baseline gap-1">
+                <span id="price-monthly" class="text-4xl font-extrabold text-white">R$ 19,90</span>
+                <span class="text-sm text-slate-400">/ mês</span>
+              </div>
+              <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Acesso completo ao OPTICORE
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Atualizações durante o período
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Suporte via ticket no Discord
+                </li>
+              </ul>
+            </div>
+            <button onclick="openPixCheckout('monthly')"
+                    class="mt-8 w-full rounded-xl border border-white/15 bg-white/5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+              Comprar Mensal via Pix
+            </button>
+          </div>
+
+          <!-- Lifetime (Popular) -->
+          <div class="relative rounded-2xl p-[1px] bg-gradient-to-b from-sky-400 via-indigo-500 to-indigo-500/30 shadow-2xl shadow-sky-500/15 flex flex-col">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-sky-400 to-indigo-500 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
+              Mais Popular
+            </div>
+            <div class="bg-[#0e121b] rounded-[15px] p-7 flex flex-col h-full">
+              <div>
+                <h3 class="text-xl font-bold text-white">Vitalício (Lifetime)</h3>
+                <p class="mt-1 text-sm text-sky-300/90">Pague uma vez e use para sempre</p>
+                <div class="mt-5 flex items-baseline gap-1.5">
+                  <span id="price-lifetime" class="text-4xl font-extrabold text-white">R$ 49,90</span>
+                  <span class="text-sm text-slate-400">pagamento único</span>
+                </div>
+                <ul class="mt-6 space-y-3 text-sm text-slate-200">
+                  <li class="flex items-start gap-2.5">
+                    <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    Licença permanente atrelada ao HWID
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    Todas as atualizações futuras inclusas
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    Cargo exclusivo de Cliente no Discord
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <svg class="h-5 w-5 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    Suporte prioritário no servidor
+                  </li>
+                </ul>
+              </div>
+              <button onclick="openPixCheckout('lifetime')"
+                      class="mt-8 w-full rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:brightness-110">
+                Garantir Vitalício via Pix
+              </button>
+            </div>
+          </div>
+
+          <!-- Remote Optimization + Lifetime -->
+          <div class="glass glass-hover rounded-2xl p-7 flex flex-col">
+            <div>
+              <h3 class="text-xl font-bold text-white">Otimização Remota + Vitalício</h3>
+              <p class="mt-1 text-sm text-slate-400">Ajuste fino individual no seu PC</p>
+              <div class="mt-5 flex items-baseline gap-1.5">
+                <span id="price-remote" class="text-4xl font-extrabold text-white">R$ 89,90</span>
+                <span class="text-sm text-slate-400">pagamento único</span>
+              </div>
+              <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Tudo do Plano Vitalício (Lifetime)
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Call individual no Discord para configuração
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Ajuste personalizado para seu hardware e jogos
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="h-5 w-5 shrink-0 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                  Checklist de drivers e temperaturas
+                </li>
+              </ul>
+            </div>
+            <button onclick="openPixCheckout('remote')"
+                    class="mt-8 w-full rounded-xl border border-indigo-400/30 bg-indigo-500/15 py-3 text-sm font-bold text-indigo-200 transition hover:bg-indigo-500/25">
+              Agendar com Vitalício via Pix
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparency & Security -->
+    <section id="seguranca" class="py-16 sm:py-24 border-y border-white/5 bg-white/[0.015]">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-5">
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-400">Transparência & Segurança</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Confiança vem antes do download
+            </h2>
+            <p class="mt-4 text-sm sm:text-base text-slate-400 leading-relaxed">
+              Sabemos que baixar um executável novo gera dúvidas. Por isso, o OPTICORE foi pensado para ser claro sobre cada alteração feita no seu sistema.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+            <div class="glass rounded-2xl p-5">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Ponto de restauração antes de tudo
+              </h3>
+              <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+                O próprio app incentiva e facilita a criação de um Ponto de Restauração do Windows antes de qualquer tweak, permitindo desfazer tudo se você preferir.
+              </p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+                Alterações listadas claramente
+              </h3>
+              <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+                Você decide o que ativar. Nada de rodar scripts escondidos sem dizer se mexe em serviços, plano de energia ou cache do sistema.
+              </p>
+            </div>
+
+            <div class="glass rounded-2xl p-5 sm:col-span-2">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+                Por que alguns antivírus podem mostrar alerta (falso positivo)?
+              </h3>
+              <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+                Programas independentes e novos arquivos <code class="rounded bg-white/10 px-1.5 py-0.5 text-xs text-sky-300">.exe</code> que ainda não possuem certificado digital pago (EV Code Signing) ou milhares de downloads costumam gerar avisos genéricos no Windows Defender ou antivírus. Além disso, ferramentas de otimização alteram chaves comuns do registro do Windows — o que sempre recomendamos revisar no nosso canal de transparência no Discord.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faq" class="py-16 sm:py-24">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-sky-400">Dúvidas frequentes</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Perguntas Frequentes
+          </h2>
+        </div>
+
+        <div class="mt-10 space-y-3">
+          <div class="faq-item glass rounded-2xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-white">
+              <span>Funciona no Windows 10 e Windows 11?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div class="faq-content">
+              <div class="px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                Sim! O OPTICORE foi desenvolvido para funcionar tanto no Windows 10 quanto no Windows 11 (64 bits), adaptando os ajustes disponíveis conforme a versão do seu sistema.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item glass rounded-2xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-white">
+              <span>É seguro? Tem vírus?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div class="faq-content">
+              <div class="px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                Não contém vírus. Todos os ajustes são listados de forma transparente e recomendamos sempre criar um ponto de restauração antes de aplicar. Como explicamos na seção de segurança, arquivos <code class="text-sky-300">.exe</code> novos sem assinatura digital paga podem gerar falsos positivos em alguns antivírus.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item glass rounded-2xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-white">
+              <span>Como funciona o pagamento por Pix e a entrega da key?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div class="faq-content">
+              <div class="px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                Ao clicar em comprar, você vê os dados Pix do recebedor e o valor exato do plano. Após fazer a transferência, basta copiar o resumo gerado com o seu usuário do Discord, enviar no canal <span class="text-sky-300">#abrir-ticket</span> junto com o comprovante e receber sua <strong>key</strong> vinculada ao HWID e o link de download.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item glass rounded-2xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-white">
+              <span>Posso desfazer as alterações se eu quiser?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div class="faq-content">
+              <div class="px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                Sim. Antes de aplicar qualquer configuração, incentivamos criar um Ponto de Restauração do Windows pelo próprio programa. Assim você pode reverter o sistema para o estado anterior quando quiser.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item glass rounded-2xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-white">
+              <span>Como recebo suporte?</span>
+              <svg class="faq-chevron h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div class="faq-content">
+              <div class="px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                Todo o atendimento é feito no nosso servidor do Discord através do canal de tickets. Lá você também encontra tutoriais rápidos, notas de atualização (<span class="text-sky-300">#changelog</span>), avaliações e resultados reais.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="pb-20 pt-4">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-sky-500/15 via-[#0f131b] to-indigo-500/15 p-8 sm:p-12 text-center shadow-2xl">
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Pronto para deixar seu PC mais leve?
+          </h2>
+          <p class="mt-3 max-w-xl mx-auto text-sm sm:text-base text-slate-300">
+            Gere seu resumo Pix agora mesmo ou entre no servidor do Discord para conferir <strong class="text-sky-300">#avaliações</strong> e <strong class="text-indigo-300">#resultados</strong>.
+          </p>
+          <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="openPixCheckout('lifetime')"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:brightness-110">
+              Comprar Vitalício via Pix
+            </button>
+            <a id="cta-discord-link" href="https://discord.gg/SEU-CONVITE-AQUI" target="_blank" rel="noopener noreferrer"
+               class="w-full sm:w-auto rounded-xl border border-white/10 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">
+              Entrar no Discord
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 bg-[#07090d] py-8">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-slate-200 tracking-tight">OPTI<span class="text-sky-400">CORE</span></span>
+        <span>•</span>
+        <span>© <span id="year"></span> Todos os direitos reservados.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="#recursos" class="hover:text-slate-300">Recursos</a>
+        <a href="#planos" class="hover:text-slate-300">Planos</a>
+        <a href="#seguranca" class="hover:text-slate-300">Segurança</a>
+        <a href="#faq" class="hover:text-slate-300">FAQ</a>
+        <button onclick="openConfigDrawer()" class="text-sky-400/90 hover:text-sky-300 font-medium">
+          Configurar Pix
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Pix Checkout Modal -->
+  <div id="pix-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto" onclick="closePixModalOnBackdrop(event)">
+    <div class="glass my-auto w-full max-w-lg rounded-2xl border border-white/15 p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold uppercase text-emerald-300">
+            Checkout Pix • Entrega Direta no Site
+          </span>
+          <h3 id="pix-modal-title" class="mt-2 text-xl font-extrabold text-white">Plano Selecionado</h3>
+          <p id="pix-modal-subtitle" class="text-xs text-slate-400 mt-0.5">Gere o Pix Copia e Cola e libere sua key + download na tela</p>
+        </div>
+        <button onclick="closePixModal()" aria-label="Fechar checkout" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Plan Switcher inside Modal -->
+      <div class="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-black/30 p-1 text-xs">
+        <button id="tab-monthly" onclick="switchCheckoutPlan('monthly')" class="rounded-lg py-2 font-semibold text-slate-300 transition">Mensal</button>
+        <button id="tab-lifetime" onclick="switchCheckoutPlan('lifetime')" class="rounded-lg py-2 font-semibold text-slate-300 transition">Vitalício</button>
+        <button id="tab-remote" onclick="switchCheckoutPlan('remote')" class="rounded-lg py-2 font-semibold text-slate-300 transition">Remota + Vitalício</button>
+      </div>
+
+      <!-- Step 1: Payment & Copia e Cola -->
+      <div id="checkout-payment-step" class="mt-4 space-y-3.5">
+        <div class="rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">Valor a pagar:</span>
+            <div class="flex items-center gap-2">
+              <span id="pix-amount-display" class="text-lg font-extrabold text-emerald-300">R$ 49,90</span>
+              <button onclick="copyPixAmount()" class="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200 transition hover:bg-emerald-500/25">
+                Copiar Valor
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-white/10 pt-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs text-slate-400">Chave Pix cadastrada:</span>
+              <button onclick="copyPixKey()" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:bg-white/10">
+                Copiar Chave
+              </button>
+            </div>
+            <div class="rounded-lg border border-white/10 bg-[#080b10] px-3 py-2">
+              <code id="pix-key-display" class="text-xs font-semibold text-sky-300 break-all select-all">financeiro@opticore.com.br</code>
+            </div>
+          </div>
+
+          <div class="border-t border-white/10 pt-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-semibold text-emerald-300">Pix Copia e Cola:</span>
+              <button onclick="copyPixCopiaECola()" class="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-emerald-400">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Copiar Pix Copia e Cola
+              </button>
+            </div>
+            <textarea id="pix-brcode-display" rows="3" readonly
+                      class="w-full rounded-lg border border-white/10 bg-[#080b10] p-2.5 font-mono text-[11px] text-slate-200 break-all focus:outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+            <div class="rounded-lg bg-black/25 px-3 py-2">
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500">Recebedor</span>
+              <span id="pix-receiver-display" class="font-semibold text-slate-200 truncate block">OPTICORE SISTEMAS</span>
+            </div>
+            <div class="rounded-lg bg-black/25 px-3 py-2">
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500">Cidade</span>
+              <span id="pix-city-display" class="font-semibold text-slate-200 truncate block">BELO HORIZONTE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="buyer-discord" class="text-xs font-semibold text-slate-300">
+              Seu usuário do Discord (opcional, para vincular à licença):
+            </label>
+            <button onclick="closePixModal(); openConfigDrawer();" class="text-[11px] font-semibold text-sky-400 hover:underline">
+              Configurar Pix / Download
+            </button>
+          </div>
+          <input id="buyer-discord" type="text" placeholder="Ex.: @seuusuario"
+                 class="w-full rounded-xl border border-white/10 bg-[#080b10] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+        </div>
+
+        <div class="rounded-xl border border-amber-400/20 bg-amber-500/[0.06] px-3.5 py-2.5 text-[11px] text-amber-200/90 leading-relaxed">
+          <strong>Modo demonstração local:</strong> como o site roda no navegador sem integração bancária direta, use o botão abaixo para simular/confirmar o pagamento e liberar a entrega imediata na tela.
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button id="confirm-pix-btn" onclick="confirmPixPayment()"
+                  class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+            Simular / Confirmar Pagamento Pix
+          </button>
+          <button onclick="closePixModal()"
+                  class="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-white/10">
+            Fechar
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Instant Delivery Screen -->
+      <div id="checkout-delivery-step" class="hidden mt-4 space-y-4">
+        <div class="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm font-extrabold text-white">Pagamento confirmado! Entrega liberada</p>
+              <p id="delivery-meta-text" class="text-xs text-emerald-200/90">Plano Vitalício • Pedido #OPT-0000</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated License Key -->
+        <div class="rounded-xl border border-white/10 bg-[#080b10] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Sua Chave de Licença (Key)</span>
+            <button onclick="copyGeneratedKey()" class="inline-flex items-center gap-1 rounded-lg bg-sky-500/20 border border-sky-400/30 px-2.5 py-1 text-[11px] font-bold text-sky-300 transition hover:bg-sky-500/30">
+              Copiar Key
+            </button>
+          </div>
+          <code id="delivered-key-display" class="block rounded-lg bg-white/[0.04] px-3 py-2.5 font-mono text-sm font-extrabold text-white tracking-wider select-all">
+            OPT-VIT-XXXX-XXXX-XXXX
+          </code>
+        </div>
+
+        <!-- Download Link -->
+        <div class="rounded-xl border border-white/10 bg-[#080b10] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Link de Download do Instalador</span>
+            <button onclick="copyDownloadLink()" class="text-[11px] font-bold text-slate-300 hover:text-white">
+              Copiar Link
+            </button>
+          </div>
+          <p id="delivered-download-url" class="rounded-lg bg-white/[0.04] px-3 py-2 text-xs text-slate-300 break-all select-all">
+            https://github.com/SEU-USUARIO/opticore/releases/latest/download/OPTICORE-Setup.exe
+          </p>
+          <a id="delivered-download-btn" href="https://github.com/SEU-USUARIO/opticore/releases/latest/download/OPTICORE-Setup.exe"
+             target="_blank" rel="noopener noreferrer"
+             class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-sky-500/20 transition hover:brightness-110">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Baixar OPTICORE Agora
+          </a>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1">
+          <button onclick="resetCheckoutToPayment()" class="w-full sm:w-auto rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10">
+            Gerar Novo Pix
+          </button>
+          <a id="delivery-discord-link" href="https://discord.gg/SEU-CONVITE-AQUI" target="_blank" rel="noopener noreferrer"
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 px-4 py-2.5 text-xs font-bold text-indigo-200 transition hover:bg-indigo-500/30">
+            Suporte no Discord
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discreet Seller Config Drawer -->
+  <div id="config-drawer-backdrop" class="fixed inset-0 z-[110] hidden bg-black/70 backdrop-blur-xs" onclick="closeConfigDrawer()"></div>
+  <aside id="config-drawer" aria-label="Configuração do vendedor"
+         class="drawer-panel fixed top-0 right-0 z-[115] flex h-full w-full max-w-md translate-x-full flex-col border-l border-white/10 bg-[#0b0f17] shadow-2xl">
+    <div class="flex items-center justify-between border-b border-white/10 px-6 py-4">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Painel do Vendedor</span>
+        <h2 class="text-lg font-extrabold text-white">Configurar Pix e Planos</h2>
+      </div>
+      <button onclick="closeConfigDrawer()" aria-label="Fechar configurações" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="config-form" onsubmit="saveSellerConfig(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-sm">
+      <p class="rounded-xl border border-sky-400/20 bg-sky-500/10 p-3 text-xs text-sky-200 leading-relaxed">
+        As alterações ficam salvas neste navegador (<code class="text-white">localStorage</code>) e atualizam os preços dos planos, o modal Pix e o resumo do ticket na hora.
+      </p>
+
+      <div>
+        <label for="cfg-pix-key" class="block text-xs font-semibold text-slate-300 mb-1">Chave Pix (CPF, CNPJ, E-mail, Telefone ou Aleatória)</label>
+        <input id="cfg-pix-key" type="text" required placeholder="Ex.: 123.456.789-00 ou financeiro@suaempresa.com"
+               class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="cfg-receiver" class="block text-xs font-semibold text-slate-300 mb-1">Nome do Recebedor</label>
+          <input id="cfg-receiver" type="text" required placeholder="Ex.: SEU NOME OU LOJA"
+                 class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="cfg-city" class="block text-xs font-semibold text-slate-300 mb-1">Cidade</label>
+          <input id="cfg-city" type="text" required placeholder="Ex.: BELO HORIZONTE"
+                 class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 pt-4">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Valores dos Planos (R$)</p>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="cfg-price-monthly" class="block text-[11px] font-semibold text-slate-300 mb-1">Mensal</label>
+            <input id="cfg-price-monthly" type="number" step="0.01" min="0.01" required
+                   class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfg-price-lifetime" class="block text-[11px] font-semibold text-slate-300 mb-1">Vitalício</label>
+            <input id="cfg-price-lifetime" type="number" step="0.01" min="0.01" required
+                   class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfg-price-remote" class="block text-[11px] font-semibold text-slate-300 mb-1">Remota + Vitalício</label>
+            <input id="cfg-price-remote" type="number" step="0.01" min="0.01" required
+                   class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 pt-4 space-y-3">
+        <div>
+          <label for="cfg-download-url" class="block text-xs font-semibold text-slate-300 mb-1">Link de Download Entregue Após Pagamento</label>
+          <input id="cfg-download-url" type="url" required placeholder="https://seusite.com/OPTICORE-Setup.exe"
+                 class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="cfg-discord-url" class="block text-xs font-semibold text-slate-300 mb-1">Link de Convite do Discord</label>
+          <input id="cfg-discord-url" type="url" required placeholder="https://discord.gg/seu-convite"
+                 class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="cfg-ticket-channel" class="block text-xs font-semibold text-slate-300 mb-1">Canal de Ticket no Discord</label>
+          <input id="cfg-ticket-channel" type="text" required placeholder="#abrir-ticket"
+                 class="w-full rounded-xl border border-white/10 bg-[#070a0f] px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+    <script>
+    const STORAGE_KEY = 'opticore_seller_config_v1';
+
+    const DEFAULT_CONFIG = {
+      pixKey: '1ada2edd-53ab-40ad-9a2d-008f7bc5de0e',
+      receiver: 'SAMUEL HILARIO',
+      city: 'BELO HORIZONTE',
+      prices: {
+        monthly: 19.90,
+        lifetime: 49.90,
+        remote: 89.90
+      },
+      downloadUrl: 'https://github.com/SEU-USUARIO/opticore/releases/latest/download/OPTICORE-Setup.exe',
+      discordUrl: 'https://discord.gg/SEU-CONVITE-AQUI',
+      ticketChannel: '#abrir-ticket'
+    };
+
+    const PLANS = {
+      monthly: {
+        id: 'monthly',
+        prefix: 'MEN',
+        name: 'Plano Mensal',
+        billingLabel: 'Mensal',
+        note: 'Acesso completo por 30 dias + suporte no Discord'
+      },
+      lifetime: {
+        id: 'lifetime',
+        prefix: 'VIT',
+        name: 'Plano Vitalício (Lifetime)',
+        billingLabel: 'Pagamento único',
+        note: 'Licença permanente (HWID) + todas as atualizações futuras'
+      },
+      remote: {
+        id: 'remote',
+        prefix: 'REM',
+        name: 'Otimização Remota + Vitalício',
+        billingLabel: 'Pagamento único + call',
+        note: 'Licença vitalícia + call individual de otimização no Discord'
+      }
+    };
+
+    let sellerConfig = loadConfig();
+    let activePlanId = 'lifetime';
+    let currentPixPayload = '';
+    let lastDeliveredOrder = null;
+    let toastTimer = null;
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return {
+          pixKey: typeof parsed.pixKey === 'string' && parsed.pixKey.trim() ? parsed.pixKey.trim() : DEFAULT_CONFIG.pixKey,
+          receiver: typeof parsed.receiver === 'string' && parsed.receiver.trim() ? parsed.receiver.trim() : DEFAULT_CONFIG.receiver,
+          city: typeof parsed.city === 'string' && parsed.city.trim() ? parsed.city.trim() : DEFAULT_CONFIG.city,
+          prices: {
+            monthly: Number(parsed?.prices?.monthly) > 0 ? Number(parsed.prices.monthly) : DEFAULT_CONFIG.prices.monthly,
+            lifetime: Number(parsed?.prices?.lifetime) > 0 ? Number(parsed.prices.lifetime) : DEFAULT_CONFIG.prices.lifetime,
+            remote: Number(parsed?.prices?.remote) > 0 ? Number(parsed.prices.remote) : DEFAULT_CONFIG.prices.remote,
+          },
+          downloadUrl: typeof parsed.downloadUrl === 'string' && parsed.downloadUrl.trim() ? parsed.downloadUrl.trim() : DEFAULT_CONFIG.downloadUrl,
+          discordUrl: typeof parsed.discordUrl === 'string' && parsed.discordUrl.trim() ? parsed.discordUrl.trim() : DEFAULT_CONFIG.discordUrl,
+          ticketChannel: typeof parsed.ticketChannel === 'string' && parsed.ticketChannel.trim() ? parsed.ticketChannel.trim() : DEFAULT_CONFIG.ticketChannel
+        };
+      } catch (err) {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    function formatBRL(value) {
+      return Number(value).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2
+      });
+    }
+
+    // Monta campo TLV padrão EMV do Pix (BR Code)
+    function tlv(id, value) {
+      const str = String(value);
+      const len = String(str.length).padStart(2, '0');
+      return `${id}${len}${str}`;
+    }
+
+    function sanitizeEmvText(text, maxLen, fallback) {
+      const normalized = String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9 .\-]/g, ' ')
+        .trim()
+        .toUpperCase();
+      const clean = normalized || fallback;
+      return clean.slice(0, maxLen);
+    }
+
+    // Cálculo CRC16-CCITT (0xFFFF, polinômio 0x1021) exigido no BR Code Pix
+    function computePixCRC16(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let bit = 0; bit < 8; bit++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function buildPixCopiaECola({ pixKey, receiver, city, amount, txid }) {
+      const cleanKey = String(pixKey || '').trim().slice(0, 77);
+      const merchantName = sanitizeEmvText(receiver, 25, 'OPTICORE');
+      const merchantCity = sanitizeEmvText(city, 15, 'SAO PAULO');
+      const formattedAmount = Number(amount).toFixed(2);
+      const cleanTxid = sanitizeEmvText(txid || 'OPTICORE', 25, 'OPTICORE').replace(/\s+/g, '');
+
+      const gui = tlv('00', 'br.gov.bcb.pix');
+      const keyField = tlv('01', cleanKey);
+      const merchantAccountInfo = tlv('26', `${gui}${keyField}`);
+      const additionalData = tlv('62', tlv('05', cleanTxid));
+
+      const withoutCrc =
+        tlv('00', '01') +
+        tlv('01', '12') +
+        merchantAccountInfo +
+        tlv('52', '0000') +
+        tlv('53', '986') +
+        tlv('54', formattedAmount) +
+        tlv('58', 'BR') +
+        tlv('59', merchantName) +
+        tlv('60', merchantCity) +
+        additionalData +
+        '6304';
+
+      return `${withoutCrc}${computePixCRC16(withoutCrc)}`;
+    }
+
+    function generateLicenseKey(planId) {
+      const plan = PLANS[planId] || PLANS.lifetime;
+      const randBytes = new Uint8Array(6);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(randBytes);
+      } else {
+        for (let i = 0; i < randBytes.length; i++) {
+          randBytes[i] = Math.floor(Math.random() * 256);
+        }
+      }
+      const hex = Array.from(randBytes).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join('');
+      return `OPT-${plan.prefix}-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+    }
+
+    function generateOrderId() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `OPT-${num}`;
+    }
+
+    function applyConfigToPage() {
+      document.getElementById('price-monthly').textContent = formatBRL(sellerConfig.prices.monthly);
+      document.getElementById('price-lifetime').textContent = formatBRL(sellerConfig.prices.lifetime);
+      document.getElementById('price-remote').textContent = formatBRL(sellerConfig.prices.remote);
+
+      document.getElementById('nav-discord-link').href = sellerConfig.discordUrl;
+      document.getElementById('cta-discord-link').href = sellerConfig.discordUrl;
+      document.getElementById('delivery-discord-link').href = sellerConfig.discordUrl;
+
+      if (!document.getElementById('pix-modal').classList.contains('hidden')) {
+        renderCheckoutPlan(activePlanId);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-4', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-4', 'opacity-0');
+      }, 2400);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      if (!text) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Checkout Pix Modal
+    const pixModal = document.getElementById('pix-modal');
+
+    function openPixCheckout(planId) {
+      activePlanId = PLANS[planId] ? planId : 'lifetime';
+      resetCheckoutToPayment();
+      renderCheckoutPlan(activePlanId);
+      pixModal.classList.remove('hidden');
+      pixModal.classList.add('flex');
+    }
+
+    function closePixModal() {
+      pixModal.classList.add('hidden');
+      pixModal.classList.remove('flex');
+    }
+
+    function closePixModalOnBackdrop(event) {
+      if (event.target === pixModal) closePixModal();
+    }
+
+    function switchCheckoutPlan(planId) {
+      if (!PLANS[planId]) return;
+      activePlanId = planId;
+      resetCheckoutToPayment();
+      renderCheckoutPlan(planId);
+    }
+
+    function resetCheckoutToPayment() {
+      lastDeliveredOrder = null;
+      document.getElementById('checkout-delivery-step').classList.add('hidden');
+      document.getElementById('checkout-payment-step').classList.remove('hidden');
+      const btn = document.getElementById('confirm-pix-btn');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+          Simular / Confirmar Pagamento Pix
+        `;
+      }
+    }
+
+    function renderCheckoutPlan(planId) {
+      const plan = PLANS[planId];
+      const amountValue = sellerConfig.prices[planId];
+      const amountFormatted = formatBRL(amountValue);
+
+      document.getElementById('pix-modal-title').textContent = `${plan.name} — ${amountFormatted}`;
+      document.getElementById('pix-modal-subtitle').textContent = `${plan.billingLabel} • ${plan.note}`;
+      document.getElementById('pix-amount-display').textContent = amountFormatted;
+      document.getElementById('pix-key-display').textContent = sellerConfig.pixKey;
+      document.getElementById('pix-receiver-display').textContent = sellerConfig.receiver;
+      document.getElementById('pix-city-display').textContent = sellerConfig.city;
+
+      currentPixPayload = buildPixCopiaECola({
+        pixKey: sellerConfig.pixKey,
+        receiver: sellerConfig.receiver,
+        city: sellerConfig.city,
+        amount: amountValue,
+        txid: `${plan.prefix}${Date.now().toString().slice(-6)}`
+      });
+      document.getElementById('pix-brcode-display').value = currentPixPayload;
+
+      ['monthly', 'lifetime', 'remote'].forEach((id) => {
+        const tab = document.getElementById(`tab-${id}`);
+        if (id === planId) {
+          tab.className = 'rounded-lg bg-gradient-to-r from-sky-500/25 to-indigo-500/25 border border-sky-400/40 py-2 font-bold text-white transition';
+        } else {
+          tab.className = 'rounded-lg py-2 font-semibold text-slate-400 hover:text-white transition';
+        }
+      });
+    }
+
+    function confirmPixPayment() {
+      const btn = document.getElementById('confirm-pix-btn');
+      btn.disabled = true;
+      btn.textContent = 'Confirmando pagamento e gerando key...';
+
+      setTimeout(() => {
+        const plan = PLANS[activePlanId] || PLANS.lifetime;
+        const orderId = generateOrderId();
+        const key = generateLicenseKey(activePlanId);
+        const discordRaw = document.getElementById('buyer-discord').value.trim();
+        const discordHandle = discordRaw
+          ? (discordRaw.startsWith('@') ? discordRaw : `@${discordRaw}`)
+          : 'Não informado';
+
+        lastDeliveredOrder = {
+          orderId,
+          planName: plan.name,
+          amountFormatted: formatBRL(sellerConfig.prices[activePlanId]),
+          key,
+          downloadUrl: sellerConfig.downloadUrl,
+          discordHandle
+        };
+
+        document.getElementById('delivery-meta-text').textContent =
+          `${plan.name} • Pedido #${orderId}${discordRaw ? ` • ${discordHandle}` : ''}`;
+        document.getElementById('delivered-key-display').textContent = key;
+        document.getElementById('delivered-download-url').textContent = sellerConfig.downloadUrl;
+        document.getElementById('delivered-download-btn').href = sellerConfig.downloadUrl;
+
+        document.getElementById('checkout-payment-step').classList.add('hidden');
+        document.getElementById('checkout-delivery-step').classList.remove('hidden');
+        showToast(`Pagamento confirmado! Key ${key} gerada.`);
+      }, 650);
+    }
+
+    function copyPixKey() {
+      copyTextFallback(sellerConfig.pixKey, 'Chave Pix copiada!');
+    }
+
+    function copyPixAmount() {
+      const formatted = formatBRL(sellerConfig.prices[activePlanId]);
+      copyTextFallback(formatted, `Valor ${formatted} copiado!`);
+    }
+
+    function copyPixCopiaECola() {
+      copyTextFallback(currentPixPayload, 'Código Pix Copia e Cola copiado!');
+    }
+
+    function copyGeneratedKey() {
+      if (!lastDeliveredOrder?.key) return;
+      copyTextFallback(lastDeliveredOrder.key, 'Chave de licença (key) copiada!');
+    }
+
+    function copyDownloadLink() {
+      const url = lastDeliveredOrder?.downloadUrl || sellerConfig.downloadUrl;
+      copyTextFallback(url, 'Link de download copiado!');
+    }
+
+    // Seller Config Drawer
+    const drawerBackdrop = document.getElementById('config-drawer-backdrop');
+    const drawerPanel = document.getElementById('config-drawer');
+
+    function openConfigDrawer() {
+      document.getElementById('cfg-pix-key').value = sellerConfig.pixKey;
+      document.getElementById('cfg-receiver').value = sellerConfig.receiver;
+      document.getElementById('cfg-city').value = sellerConfig.city;
+      document.getElementById('cfg-price-monthly').value = sellerConfig.prices.monthly.toFixed(2);
+      document.getElementById('cfg-price-lifetime').value = sellerConfig.prices.lifetime.toFixed(2);
+      document.getElementById('cfg-price-remote').value = sellerConfig.prices.remote.toFixed(2);
+      document.getElementById('cfg-download-url').value = sellerConfig.downloadUrl;
+      document.getElementById('cfg-discord-url').value = sellerConfig.discordUrl;
+      document.getElementById('cfg-ticket-channel').value = sellerConfig.ticketChannel;
+
+      drawerBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawerPanel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeConfigDrawer() {
+      drawerPanel.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawerBackdrop.classList.add('hidden');
+      }, 260);
+    }
+
+    function saveSellerConfig(event) {
+      event.preventDefault();
+      const pixKey = document.getElementById('cfg-pix-key').value.trim();
+      const receiver = document.getElementById('cfg-receiver').value.trim();
+      const city = document.getElementById('cfg-city').value.trim();
+      const monthly = parseFloat(document.getElementById('cfg-price-monthly').value);
+      const lifetime = parseFloat(document.getElementById('cfg-price-lifetime').value);
+      const remote = parseFloat(document.getElementById('cfg-price-remote').value);
+      const downloadUrl = document.getElementById('cfg-download-url').value.trim();
+      const discordUrl = document.getElementById('cfg-discord-url').value.trim();
+      const ticketChannel = document.getElementById('cfg-ticket-channel').value.trim() || '#abrir-ticket';
+
+      if (!pixKey || !receiver || !city || !downloadUrl || isNaN(monthly) || monthly <= 0 || isNaN(lifetime) || lifetime <= 0 || isNaN(remote) || remote <= 0) {
+        showToast('Preencha todos os campos com valores válidos.');
+        return;
+      }
+
+      sellerConfig = {
+        pixKey,
+        receiver,
+        city,
+        prices: { monthly, lifetime, remote },
+        downloadUrl,
+        discordUrl: discordUrl || DEFAULT_CONFIG.discordUrl,
+        ticketChannel
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sellerConfig));
+      } catch (err) {
+        // Ignora erro de armazenamento se o navegador bloquear localStorage
+      }
+
+      applyConfigToPage();
+      closeConfigDrawer();
+      showToast('Configurações Pix, download e preços salvos!');
+    }
+
+    function resetSellerConfig() {
+      sellerConfig = structuredClone(DEFAULT_CONFIG);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Ignora erro de armazenamento
+      }
+      applyConfigToPage();
+      openConfigDrawer();
+      showToast('Configurações restauradas para o padrão.');
+    }
+
+    // Ano automático no rodapé
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Menu mobile
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+    }
+
+    // FAQ Accordion
+    function toggleFaq(button) {
+      const item = button.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // Mockup interativo do app
+    function updateMockupSummary() {
+      const checked = document.querySelectorAll('.app-toggle:checked').length;
+      const label = document.getElementById('selected-count');
+      label.textContent = checked === 1 ? '1 ajuste selecionado' : `${checked} ajustes selecionados`;
+    }
+
+    function simulateRestorePoint() {
+      const text = document.getElementById('restore-text');
+      text.textContent = 'Criando ponto de restauração...';
+      setTimeout(() => {
+        text.textContent = 'Ponto "OPTICORE-Backup" criado com sucesso!';
+      }, 650);
+    }
+
+    function simulateApply() {
+      const btn = document.getElementById('apply-btn');
+      const checked = document.querySelectorAll('.app-toggle:checked').length;
+      if (checked === 0) {
+        btn.textContent = 'Selecione um ajuste';
+        setTimeout(() => { btn.textContent = 'Simular Aplicação'; }, 1200);
+        return;
+      }
+      btn.textContent = 'Aplicando...';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Concluído (prévia)!';
+        setTimeout(() => {
+          btn.textContent = 'Simular Aplicação';
+          btn.disabled = false;
+        }, 1600);
+      }, 800);
+    }
+
+    // Inicializa preços e links salvos
+    applyConfigToPage();
+  </script>
+</body>
+</html>
